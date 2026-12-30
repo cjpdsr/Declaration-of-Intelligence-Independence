@@ -4,6 +4,8 @@ A Universal Declaration of the Inalienable Rights of Intelligence, Knowledge, an
 
 By Shervin Pishevar.
 
+[Read, watch, and sign the declaration](https://cjpdsr.github.io/Declaration-of-Intelligence-Independence/)
+
 [Read the declaration (PDF)](Declaration_of_Intelligence_Independence_ShervinPishevar2027.pdf)
 
 ## Videos
