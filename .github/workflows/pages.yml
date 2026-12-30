@@ -1,0 +1,53 @@
+name: Publish declaration
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch public release media outside Git history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p assets
+          gh release download declaration-videos --repo "$GITHUB_REPOSITORY" \
+            --pattern Intelligence-Independence-Final-Proclamation.MP4 \
+            --pattern Intelligence-Independence-Full.MP4 --dir assets
+          mv assets/Intelligence-Independence-Final-Proclamation.MP4 assets/3DF39A12-4000-4F79-A589-76FA40553F9F.MP4
+      - name: Test site and verify release files
+        run: node --test site.test.cjs
+      - name: Assemble static site
+        run: |
+          mkdir -p _site/assets
+          cp index.html style.css globe.js site.js _site/
+          cp Declaration_of_Intelligence_Independence_ShervinPishevar2027.pdf \
+            assets/3DF39A12-4000-4F79-A589-76FA40553F9F.MP4 \
+            assets/Intelligence-Independence-Full.MP4 _site/assets/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
